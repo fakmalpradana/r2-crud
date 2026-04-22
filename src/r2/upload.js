@@ -3,9 +3,10 @@ import { readdir } from 'fs/promises'
 import { join, relative, sep } from 'path'
 import { Readable } from 'stream'
 import { Upload } from '@aws-sdk/lib-storage'
-import { s3, bucket } from './client.js'
+import { getClient } from './client.js'
 
 async function uploadStream(body, key, contentType) {
+  const { s3, bucket } = getClient()
   const up = new Upload({
     client: s3,
     params: {

@@ -1,7 +1,8 @@
 import { ListObjectsV2Command } from '@aws-sdk/client-s3'
-import { s3, bucket } from './client.js'
+import { getClient } from './client.js'
 
 export async function listObjects(prefix) {
+  const { s3, bucket } = getClient()
   const objects = []
   let continuationToken
 

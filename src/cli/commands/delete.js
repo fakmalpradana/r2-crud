@@ -29,9 +29,15 @@ export function registerDelete(program) {
           }
           spinner.text = `Deleting ${objects.length} object(s)...`
           const keys = objects.map(o => o.key)
-          await deleteObjects(keys)
-          spinner.succeed(`Deleted ${keys.length} object(s)`)
-          keys.forEach(k => console.log(chalk.red(`  ✗ ${k}`)))
+          const results = await deleteObjects(keys)
+          const failed = results.filter(r => r.status === 'failed')
+          const deleted = results.filter(r => r.status === 'deleted')
+          spinner.succeed(`Deleted ${deleted.length} object(s)${failed.length ? `, ${failed.length} failed` : ''}`)
+          deleted.forEach(r => console.log(chalk.red(`  ✗ ${r.key}`)))
+          if (failed.length) {
+            failed.forEach(r => console.log(chalk.red(`  ✗ FAILED: ${r.key}`)))
+            process.exit(1)
+          }
         } catch (err) {
           spinner.fail('Batch delete failed')
           console.error(chalk.red(err.message))

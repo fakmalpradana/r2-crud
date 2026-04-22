@@ -1,13 +1,7 @@
 import chalk from 'chalk'
 import ora from 'ora'
 import { listObjects } from '../../r2/list.js'
-
-function formatSize(bytes) {
-  if (!bytes && bytes !== 0) return '—'
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-}
+import { formatSize } from '../utils/format.js'
 
 export function registerList(program) {
   program
