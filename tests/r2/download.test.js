@@ -1,0 +1,27 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { mockClient } from 'aws-sdk-client-mock'
+import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3'
+import { Readable } from 'stream'
+import { existsSync, rmSync } from 'fs'
+
+const s3Mock = mockClient(S3Client)
+
+beforeEach(() => {
+  s3Mock.reset()
+  vi.stubEnv('R2_BUCKET_NAME', 'test-bucket')
+  vi.stubEnv('R2_ENDPOINT', 'https://test.r2.cloudflarestorage.com')
+  vi.stubEnv('R2_ACCESS_KEY_ID', 'key')
+  vi.stubEnv('R2_SECRET_ACCESS_KEY', 'secret')
+})
+
+describe('downloadFile', () => {
+  it('writes stream to output path and returns metadata', async () => {
+    s3Mock.on(GetObjectCommand).resolves({ Body: Readable.from(['hello world']) })
+    const { downloadFile } = await import('../../src/r2/download.js')
+    const outPath = '/tmp/r2-dl-test.txt'
+    const result = await downloadFile('test.txt', outPath)
+    expect(result).toEqual({ key: 'test.txt', outputPath: outPath })
+    expect(existsSync(outPath)).toBe(true)
+    rmSync(outPath)
+  })
+})
