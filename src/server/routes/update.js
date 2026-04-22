@@ -7,6 +7,9 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 500
 
 router.put('/:key(*)', upload.single('file'), async (req, res) => {
   try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'file is required' })
+    }
     const key = req.params.key
     const result = await uploadBuffer(req.file.buffer, key, req.file.mimetype)
     res.json(result)

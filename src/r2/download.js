@@ -6,6 +6,12 @@ import { GetObjectCommand } from '@aws-sdk/client-s3'
 import { getClient } from './client.js'
 import { listObjects } from './list.js'
 
+export async function getObjectStream(key) {
+  const { s3, bucket } = getClient()
+  const res = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }))
+  return { body: res.Body, contentType: res.ContentType }
+}
+
 export async function downloadFile(key, outputPath) {
   const { s3, bucket } = getClient()
   const res = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }))
