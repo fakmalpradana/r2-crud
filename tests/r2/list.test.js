@@ -43,4 +43,24 @@ describe('listObjects', () => {
     const result = await listObjects()
     expect(result).toEqual([])
   })
+
+  it('paginates through multiple pages', async () => {
+    s3Mock
+      .on(ListObjectsV2Command, { ContinuationToken: undefined })
+      .resolves({
+        Contents: [{ Key: 'page1.txt', Size: 10, LastModified: new Date('2024-01-01'), ETag: '"a"' }],
+        IsTruncated: true,
+        NextContinuationToken: 'token-page2',
+      })
+      .on(ListObjectsV2Command, { ContinuationToken: 'token-page2' })
+      .resolves({
+        Contents: [{ Key: 'page2.txt', Size: 20, LastModified: new Date('2024-01-02'), ETag: '"b"' }],
+        IsTruncated: false,
+      })
+    const { listObjects } = await import('../../src/r2/list.js')
+    const result = await listObjects()
+    expect(result).toHaveLength(2)
+    expect(result[0].key).toBe('page1.txt')
+    expect(result[1].key).toBe('page2.txt')
+  })
 })

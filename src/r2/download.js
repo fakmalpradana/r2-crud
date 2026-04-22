@@ -17,9 +17,10 @@ export async function downloadFolder(prefix, outputDir) {
   const objects = await listObjects(prefix)
   const results = []
   for (const obj of objects) {
-    const relativePath = obj.key.startsWith(prefix)
-      ? obj.key.slice(prefix.length).replace(/^\//, '')
-      : obj.key
+    if (!obj.key.startsWith(prefix)) {
+      throw new Error(`Key "${obj.key}" does not start with prefix "${prefix}"`)
+    }
+    const relativePath = obj.key.slice(prefix.length).replace(/^\//, '')
     const outputPath = join(outputDir, relativePath)
     results.push(await downloadFile(obj.key, outputPath))
   }

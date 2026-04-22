@@ -1,6 +1,6 @@
 import { createReadStream } from 'fs'
 import { readdir } from 'fs/promises'
-import { join, relative } from 'path'
+import { join, relative, sep } from 'path'
 import { Readable } from 'stream'
 import { Upload } from '@aws-sdk/lib-storage'
 import { s3, bucket } from './client.js'
@@ -37,8 +37,8 @@ export async function uploadFolder(localDir, prefix) {
         await walk(fullPath)
       } else {
         const rel = relative(localDir, fullPath)
-        const key = prefix ? `${prefix}/${rel}` : rel
-        results.push(await uploadFile(fullPath, key))
+        const s3Key = prefix ? `${prefix}/${rel.split(sep).join('/')}` : rel.split(sep).join('/')
+        results.push(await uploadFile(fullPath, s3Key))
       }
     }
   }
